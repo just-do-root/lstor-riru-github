@@ -1,0 +1,6 @@
+id=riru_vector
+name=LSTor-Riru
+version=1.9.3_vector-riru (${versionCode}-${versionHash})
+versionCode=${versionCode}
+author=LSPosed Team, JingMatrix, Claude (Anthropic)
+description=LSPosed manager on the Vector engine (libxposed API 102 + legacy Xposed API), loaded through Riru. Requires Riru >= 26.1.7, tuned for Android 10 and Magisk 24.1.

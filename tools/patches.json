@@ -1,0 +1,245 @@
+[
+  {
+    "repo": "vector",
+    "file": "settings.gradle.kts",
+    "mode": "literal",
+    "find": "    \":manager\",\n    \":manager-ui\",\n",
+    "replace": "",
+    "count": 1,
+    "why": "Vectors Compose-Manager entfaellt; der LSPosed-Manager wird separat gebaut"
+  },
+  {
+    "repo": "vector",
+    "file": "settings.gradle.kts",
+    "mode": "literal",
+    "find": "    \":zygisk\",\n",
+    "replace": "    \":riru\",\n",
+    "count": 1,
+    "why": "Zygisk-Modul -> Riru-Modul"
+  },
+  {
+    "repo": "vector",
+    "file": "build.gradle.kts",
+    "mode": "literal",
+    "find": "val defaultManagerPackageName = \"org.matrix.vector.manager\"",
+    "replace": "val defaultManagerPackageName = \"org.lsposed.manager\"",
+    "count": 1,
+    "why": "Paketname des LSPosed-Managers (Hooker sucht <Paket>.Constants)"
+  },
+  {
+    "repo": "vector",
+    "file": "build.gradle.kts",
+    "mode": "literal",
+    "find": "val androidTargetSdkVersion = 37",
+    "replace": "val androidTargetSdkVersion = 29",
+    "count": 1,
+    "why": "targetSdk Android 10"
+  },
+  {
+    "repo": "vector",
+    "file": "build.gradle.kts",
+    "mode": "literal",
+    "find": "val androidMinSdkVersion = 27",
+    "replace": "val androidMinSdkVersion = 29",
+    "count": 1,
+    "why": "minSdk Android 10"
+  },
+  {
+    "repo": "vector",
+    "file": "build.gradle.kts",
+    "mode": "literal",
+    "find": "    dependsOn(\":manager:ktfmtFormat\")\n",
+    "replace": "",
+    "count": 1,
+    "why": "kein :manager mehr"
+  },
+  {
+    "repo": "vector",
+    "file": "build.gradle.kts",
+    "mode": "literal",
+    "find": "    dependsOn(\":zygisk:ktfmtFormat\")",
+    "replace": "    dependsOn(\":riru:ktfmtFormat\")",
+    "count": 1,
+    "why": ""
+  },
+  {
+    "repo": "vector",
+    "file": "daemon/build.gradle.kts",
+    "mode": "regex",
+    "find": "\\s*dependsOn\\(\":manager:validateSigning\\$\\{variantCapped\\}\"\\)",
+    "replace": "",
+    "count": 1,
+    "why": "kein :manager-Projekt"
+  },
+  {
+    "repo": "vector",
+    "file": "daemon/build.gradle.kts",
+    "mode": "regex",
+    "find": "val sign =\\s*rootProject\\s*\\.project\\(\":manager\"\\).*?\\.signingConfig\\s*storeType\\.set\\(sign\\?\\.storeType\\)\\s*storeFilePath\\.set\\(sign\\?\\.storeFile\\?\\.absolutePath\\)\\s*storePassword\\.set\\(sign\\?\\.storePassword\\)\\s*keyPassword\\.set\\(sign\\?\\.keyPassword\\)\\s*keyAlias\\.set\\(sign\\?\\.keyAlias\\)",
+    "replace": "storeType.set(\"pkcs12\")\n          storeFilePath.set(providers.gradleProperty(\"androidStoreFile\").map { rootProject.file(it).absolutePath })\n          storePassword.set(providers.gradleProperty(\"androidStorePassword\"))\n          keyPassword.set(providers.gradleProperty(\"androidKeyPassword\"))\n          keyAlias.set(providers.gradleProperty(\"androidKeyAlias\"))",
+    "count": 1,
+    "why": "Der Daemon prueft zur Laufzeit die Signatur der manager.apk; dasselbe Keystore signiert den LSPosed-Manager"
+  },
+  {
+    "repo": "vector",
+    "file": "daemon/src/main/kotlin/org/matrix/vector/daemon/env/Dex2OatServer.kt",
+    "mode": "literal",
+    "find": "/data/adb/modules/zygisk_vector/bin/",
+    "replace": "/data/adb/modules/riru_vector/bin/",
+    "count": 2,
+    "why": "neue Modul-ID"
+  },
+  {
+    "repo": "vector",
+    "file": "riru/src/main/kotlin/org/matrix/vector/ParasiticManagerHooker.kt",
+    "mode": "literal",
+    "find": "BuildConfig.ManagerPackageName + \".ui.MainActivity\"",
+    "replace": "BuildConfig.ManagerPackageName + \".ui.activity.MainActivity\"",
+    "count": 2,
+    "why": "Hauptaktivitaet des LSPosed-Managers"
+  },
+  {
+    "repo": "vector",
+    "file": "riru/build.gradle.kts",
+    "mode": "literal",
+    "find": "include(\"**/libzygisk.so\")",
+    "replace": "include(\"**/libriru_vector.so\")",
+    "count": 1,
+    "why": "Riru verlangt libriru_*.so"
+  },
+  {
+    "repo": "vector",
+    "file": "riru/build.gradle.kts",
+    "mode": "regex",
+    "find": "\\s*\":manager:package\\$variantCapped\",",
+    "replace": "",
+    "count": 1,
+    "why": "kein :manager-Projekt"
+  },
+  {
+    "repo": "vector",
+    "file": "riru/build.gradle.kts",
+    "mode": "regex",
+    "find": "from\\(project\\(\":manager\"\\)\\.tasks\\.getByName\\(\"package\\$variantCapped\"\\)\\.outputs\\) \\{\\s*include\\(\"\\*\\.apk\"\\)\\s*rename\\(\"\\.\\*\\\\\\\\\\.apk\", \"manager\\.apk\"\\)\\s*\\}",
+    "replace": "from(rootProject.file(\"prebuilt/manager/manager.apk\"))",
+    "count": 1,
+    "why": "manager.apk kommt aus dem separaten LSPosed-Build"
+  },
+  {
+    "repo": "vector",
+    "file": "riru/build.gradle.kts",
+    "mode": "literal",
+    "find": "evaluationDependsOn(\":manager\")\n",
+    "replace": "",
+    "count": 1,
+    "why": ""
+  },
+  {
+    "repo": "vector",
+    "file": "riru/build.gradle.kts",
+    "mode": "literal",
+    "find": "Zygisk Module Installation",
+    "replace": "Riru Module Installation",
+    "count": -1,
+    "why": "nur Bezeichnung"
+  },
+  {
+    "repo": "vector",
+    "file": "riru/build.gradle.kts",
+    "mode": "literal",
+    "find": "zygisk/build.gradle.kts",
+    "replace": "riru/build.gradle.kts",
+    "count": -1,
+    "why": "Fehlermeldung"
+  },
+  {
+    "repo": "vector",
+    "file": "riru/module/cli",
+    "mode": "literal",
+    "find": "zygisk_vector",
+    "replace": "riru_vector",
+    "count": 2,
+    "why": "neue Modul-ID"
+  },
+  {
+    "repo": "lsposed",
+    "file": "build.gradle.kts",
+    "mode": "literal",
+    "find": "val androidTargetSdkVersion by extra(34)",
+    "replace": "val androidTargetSdkVersion by extra(29)",
+    "count": 1,
+    "why": "targetSdk Android 10"
+  },
+  {
+    "repo": "lsposed",
+    "file": "build.gradle.kts",
+    "mode": "literal",
+    "find": "val androidMinSdkVersion by extra(27)",
+    "replace": "val androidMinSdkVersion by extra(29)",
+    "count": 1,
+    "why": "minSdk Android 10"
+  },
+  {
+    "repo": "lsposed",
+    "file": "app/src/main/AndroidManifest.xml",
+    "mode": "literal",
+    "find": "<category android:name=\"android.intent.category.LAUNCHER\" />",
+    "replace": "<category android:name=\"android.intent.category.LAUNCHER\" />\n                <category android:name=\"org.lsposed.manager.LAUNCH_MANAGER\" />\n                <category android:name=\"android.intent.category.DEFAULT\" />",
+    "count": 1,
+    "why": "Vectors ParasiticManagerSystemHooker erkennt den Manager an dieser Kategorie"
+  },
+  {
+    "repo": "lsposed",
+    "file": "app/src/main/java/org/lsposed/manager/util/UpdateUtil.java",
+    "mode": "literal",
+    "find": "public static void loadRemoteVersion() {",
+    "replace": "public static void loadRemoteVersion() {\n        // Vector (Riru): upstream LSPosed releases must never be offered as an update.\n        if (true) return;",
+    "count": 1,
+    "why": "Update-Check wuerde das falsche Framework anbieten"
+  },
+  {
+    "repo": "lsposed",
+    "file": "app/src/main/java/org/lsposed/manager/ui/fragment/HomeFragment.java",
+    "mode": "literal",
+    "find": "\"<b><a href=\\\"https://t.me/LSPosed\\\">Telegram</a></b>\"), HtmlCompat.FROM_HTML_MODE_LEGACY));",
+    "replace": "\"<b><a href=\\\"https://t.me/LSPosed\\\">Telegram</a></b>\")\n                    + \"<br/><br/><b>Vector (Riru) build &mdash; credits</b><br/>\"\n                    + \"LSPosed Team (<a href=\\\"https://github.com/LSPosed/LSPosed\\\">LSPosed</a>, manager UI)<br/>\"\n                    + \"JingMatrix (<a href=\\\"https://github.com/JingMatrix/Vector\\\">Vector</a>, framework engine)<br/>\"\n                    + \"Claude / Anthropic (Riru port &amp; manager bridge)<br/><br/>\"\n                    + \"103 contributors to Vector &amp; LSPosed (<a href=\\\"https://github.com/JingMatrix/Vector/graphs/contributors\\\">full list</a>)\", HtmlCompat.FROM_HTML_MODE_LEGACY));",
+    "count": 1,
+    "why": "Credits: LSPosed Team, JingMatrix, Claude"
+  },
+  {
+    "repo": "vector",
+    "file": "build.gradle.kts",
+    "mode": "regex",
+    "find": "val versionCodeProvider = providers\\.of\\(GitCommitCountValueSource::class\\.java\\) \\{\\}\\s*val versionHashProvider =\\s*providers\\.of\\(GitCommitHashValueSource::class\\.java\\) \\{.*?\\n    \\}\\s*val versionNameProvider = providers\\.of\\(GitLatestTagValueSource::class\\.java\\) \\{\\}",
+    "replace": "// Offline-Build: feste Werte statt `git` (Quelle: JingMatrix/Vector master @ 7afa2b83)\nval versionCodeProvider = providers.provider { \"3120\" }\nval versionHashProvider = providers.provider { \"7afa2b83-riru\" }\nval versionNameProvider = providers.provider { \"v2.2\" }",
+    "count": 1,
+    "why": "Kein .git im Quellbaum noetig"
+  },
+  {
+    "repo": "lsposed",
+    "file": "build.gradle.kts",
+    "mode": "literal",
+    "find": "val repo = jgit.repo()\nval commitCount = (repo?.commitCount(\"refs/remotes/origin/master\") ?: 1) + 4200\nval latestTag = repo?.latestTag?.removePrefix(\"v\") ?: \"1.0\"",
+    "replace": "// Offline-Build: feste Werte statt Git-Historie (LSPosed master @ df74d83e: 2858 Commits + 4200, Tag v1.9.2)\nval commitCount = 7058\nval latestTag = \"1.9.3_vector-riru\"",
+    "count": 1,
+    "why": "Kein .git noetig"
+  },
+  {
+    "repo": "vector",
+    "file": "build.gradle.kts",
+    "mode": "literal",
+    "find": "                        \"-DVERSION_NAME=\\\\\\\"${versionNameProvider.get()}\\\\\\\"\",\n",
+    "replace": "",
+    "count": 1,
+    "why": "Windows: String-Makros nicht per -D mit Anfuehrungszeichen; kommen jetzt ueber CMake-Variablen (riru/CMakeLists.txt)"
+  },
+  {
+    "repo": "vector",
+    "file": "build.gradle.kts",
+    "mode": "literal",
+    "find": "ndk { abiFilters.addAll(listOf(\"arm64-v8a\", \"armeabi-v7a\", \"x86\", \"x86_64\")) }",
+    "replace": "ndk { abiFilters.addAll(listOf(\"arm64-v8a\", \"armeabi-v7a\")) }",
+    "count": 1,
+    "why": "Nur ARM-ABIs (S8): halbiert Compile-Zeit und ZIP-Groesse"
+  }
+]

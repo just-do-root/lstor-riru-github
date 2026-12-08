@@ -1,0 +1,20 @@
+# Applied by Magisk 24.1 at post-fs-data through magiskpolicy. Riru ships its own rules for
+# loading module libraries into zygote; these are the ones Vector's daemon and dex2oat wrapper need.
+allow dex2oat dex2oat_exec file execute_no_trans
+allow dex2oat system_linker_exec file execute_no_trans
+
+allow shell shell dir write
+
+type xposed_file file_type
+typeattribute xposed_file mlstrustedobject
+allow {dex2oat installd isolated_app shell} xposed_file {file dir} *
+
+allow dex2oat {unlabeled tmpfs} file *
+allow zygote dex2oat unix_stream_socket *
+
+type xposed_data file_type
+typeattribute xposed_data mlstrustedobject
+allow * xposed_data {file dir} *
+
+# `serial_vector` is in no service_contexts, so it is labelled default_android_service
+allow system_server default_android_service service_manager find
