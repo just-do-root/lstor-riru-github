@@ -1,61 +1,74 @@
-# Vector (Riru) + LSPosed-Manager - kompletter Quellbaum
+# Vector (Riru) + LSPosed Manager – Complete Source Tree
 
-Magisk-Modul auf Basis von **JingMatrix/Vector** (libxposed API 102 + Legacy-Xposed-API) mit dem
-**LSPosed-Manager** als UI, **ohne Zygisk**, geladen ueber **Riru >= 26.1.7** (API 26).
-Ziel: Android 10 (API 29), Magisk 24.1.
+Magisk module based on JingMatrix/Vector (libxposed API 102 + Legacy Xposed API), using the LSPosed Manager as its UI, without Zygisk, loaded through Riru >= 26.1.7 (API 26).
 
-## Aufbau
+Optimized for Android 10 (API 29), Magisk 24.1.
 
-| Pfad | Inhalt |
-|---|---|
-| `Vector/` | Vector master @ 7afa2b83, alle Submodule enthalten, `zygisk/` -> `riru/` umgebaut, `manager*` entfernt |
-| `Vector/riru/` | Riru-Loader (`src/main/cpp/riru_module.cpp`), `riru.h` (aus RikkaApps/Riru), Magisk-Skripte (`module/`) |
-| `LSPosed/` | LSPosed master @ df74d83e, alle Submodule; Manager-Bridge unter `app/src/main/java/org/lsposed/manager/bridge/` |
-| `build_ubuntu.sh`, `build_windows.ps1` | Build-Skripte. **Kein git clone, kein Patchen** - sie bauen den Baum hier |
-| `tools/` | `patches.json` = Liste aller Aenderungen gegenueber Upstream (nur zur Nachvollziehbarkeit) |
+Project Structure
 
-Versionen sind fest eingetragen (Vector 3120 / v2.2, LSPosed 7058 / 1.9.2), damit kein `.git` noetig ist.
+Path| Contents
+"Vector/"| Vector master @ 7afa2b83, all submodules included, "zygisk/" converted to "riru/", all "manager*" components removed
+"Vector/riru/"| Riru loader ("src/main/cpp/riru_module.cpp"), "riru.h" (from RikkaApps/Riru), Magisk scripts ("module/")
+"LSPosed/"| LSPosed master @ df74d83e, all submodules included; Manager bridge located under "app/src/main/java/org/lsposed/manager/bridge/"
+"build_ubuntu.sh", "build_windows.ps1"| Build scripts. No git clone, no patching – they build the source tree locally
+"tools/"| "patches.json" = list of all changes compared to upstream (for reference and traceability only)
 
-## Bauen
+All versions are hardcoded (Vector 3120 / v2.2, LSPosed 7058 / 1.9.2), so no ".git" directory is required.
 
-Voraussetzungen: **JDK 21**, Android SDK + **NDK 30.0.16248370**, `cmake`, `ninja`, `zip`/`unzip` (Ubuntu).
-```bash
-export ANDROID_HOME=...  ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370
-export GRADLE_USER_HOME=/pfad/auf/build-platte/gradle-home   # optional
+Building
+
+Requirements: JDK 21, Android SDK + NDK 30.0.16248370, "cmake", "ninja", "zip"/"unzip" (Ubuntu).
+
+export ANDROID_HOME=...
+export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370
+export GRADLE_USER_HOME=/path/to/build-drive/gradle-home   # optional
 ./build_ubuntu.sh
-```
-```powershell
-.\build_windows.ps1            # Windows 11 nativ, PowerShell 5.1/7+, kein WSL
-```
-Ergebnis: `output/Vector-Riru-LSPosed-<version>.zip` - ueber die **Magisk-App** flashen (Riru >= 26.1.7 vorher installieren).
 
-## "Ohne Netzwerk bauen" - was geht und was nicht
+.\build_windows.ps1            # Native Windows 11, PowerShell 5.1/7+, no WSL required
 
-Der **Quellcode ist vollstaendig lokal** (nichts wird geklont). Gradle braucht aber Maven-Pakete
-und die Gradle-Distributionen, und die konnte ich nicht beilegen (in meiner Umgebung nicht abrufbar,
-ausserdem mehrere GB). Deshalb:
+Output: "output/Vector-Riru-LSPosed-<version>.zip" – flash it using the Magisk app (install Riru >= 26.1.7 beforehand).
 
-1. **Einmal mit Netz bauen** (`./build_ubuntu.sh`). Das fuellt `GRADLE_USER_HOME` (Gradle 9.9.3 + 8.5 + alle Abhaengigkeiten).
-2. Danach beliebig oft **ohne Netz**: `OFFLINE=1 ./build_ubuntu.sh` bzw. `.\build_windows.ps1 -Offline`.
-   Das Skript prueft vorher, ob der Cache vollstaendig genug aussieht, und bricht sonst mit Hinweis ab.
+Building Without a Network Connection – What Works and What Doesn't
 
-SDK und NDK muessen ebenfalls vorher installiert sein (`sdkmanager`).
+The source code is fully available locally (nothing is cloned). However, Gradle still requires Maven dependencies and Gradle distributions, which could not be included (they were unavailable in my environment and would take up several gigabytes).
 
-## Status (ehrlich)
+Therefore:
 
-Geprueft: alle Patches gegen den echten Code; `riru_module.cpp` mit clang++ gegen die echten Header (keine Fehler im eigenen Code);
-Ablauf des Ubuntu-Skripts bis zum Gradle-Start.
-**Nicht** geprueft: der Gradle/NDK-Build selbst, `VectorManagerAdapter.java` (nicht kompiliert), `build_windows.ps1` (nicht ausgefuehrt), Verhalten auf einem Geraet.
+1. Build once with an internet connection ("./build_ubuntu.sh"). This populates "GRADLE_USER_HOME" with Gradle 9.9.3 + 8.5 and all required dependencies.
+2. After that, you can build repeatedly without an internet connection:
+   - Ubuntu: "OFFLINE=1 ./build_ubuntu.sh"
+   - Windows: ".\build_windows.ps1 -Offline"
 
-## Abweichungen / Hinweise
+The scripts check whether the cache appears sufficiently complete before starting and abort with an explanatory message if anything is missing.
 
-- Riru-Einstiegspunkt heisst im v26-Header `init` (nicht `riru_init`). JDK 21 statt 17 (Vectors Java-Level 21).
-- `minSdk = targetSdk = 29` (Vector und Manager); Versionszweige fuer neuere Android-Versionen wurden nicht entfernt.
-- Manager-Bridge ohne Gegenstueck im Daemon: `setHiddenIcon`, `clearApplicationProfileData`, `setDexObfuscate`, `getDenyListPackages` (no-op/Naeherung).
-- Update-Check des Managers ist abgeschaltet (wuerde LSPosed-Upstream-ZIPs anbieten).
-- Beide Builds signieren mit einem lokal erzeugten Keystore (`keystore/`); der Daemon prueft die `manager.apk` dagegen.
+The Android SDK and NDK must also be installed beforehand ("sdkmanager").
 
-## Credits / Lizenz
+Status (Honest Assessment)
 
-LSPosed Team (Manager), JingMatrix (Vector), Claude / Anthropic (Riru-Port, Manager-Bridge, Skripte), RikkaApps (Riru-Header).
-GPL-3.0-or-later, siehe `LICENSE` und `CREDITS.md`.
+Verified:
+
+- All patches checked against the actual upstream source code.
+- "riru_module.cpp" compiled with "clang++" against the actual headers (no errors in the custom code).
+- Ubuntu build script execution verified up to the Gradle startup stage.
+
+Not verified:
+
+- The actual Gradle/NDK build.
+- "VectorManagerAdapter.java" (not compiled).
+- "build_windows.ps1" (not executed).
+- Runtime behaviour on a physical device.
+
+Differences and Notes
+
+- The Riru entry point is named "init" in the v26 header (not "riru_init").
+- JDK 21 is required instead of JDK 17 (Vector uses Java language level 21).
+- "minSdk = targetSdk = 29" (Vector and Manager); version-specific code paths for newer Android versions have not been removed.
+- The Manager bridge has no corresponding implementation in the daemon for the following methods: "setHiddenIcon", "clearApplicationProfileData", "setDexObfuscate", "getDenyListPackages" (no-op / approximation).
+- The Manager's update check has been disabled (otherwise it would offer upstream LSPosed ZIPs).
+- Both builds sign the output using a locally generated keystore ("keystore/"); the daemon verifies the "manager.apk" against that keystore.
+
+Credits and License
+
+LSPosed Team (Manager), JingMatrix (Vector), Claude / Anthropic (Riru port, Manager bridge, build scripts), RikkaApps (Riru headers).
+
+GPL-3.0-or-later. See "LICENSE" and "CREDITS.md".
